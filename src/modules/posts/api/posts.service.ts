@@ -5,6 +5,9 @@ import { Post } from '../lib/post';
 import { PostResponse } from '../lib/post-response';
 
 const client = new GraphQLClient('https://gql.hashnode.com');
+const POSTS_UNAVAILABLE_KEY = 'hashnode-posts-unavailable';
+
+export const isPostsQueryUnavailable = () => window.localStorage.getItem(POSTS_UNAVAILABLE_KEY) === 'true';
 
 /**
  * Retrieves blog publications on Hashnode.
@@ -13,27 +16,34 @@ const client = new GraphQLClient('https://gql.hashnode.com');
 export const useGetPostsQuery = () => {
   return useQuery({
     queryKey: ['posts'],
+    enabled: !isPostsQueryUnavailable(),
+    retry: false,
     queryFn: async (): Promise<Post[]> => {
-      const data: PostResponse = await client.request(gql`
-        query Publication {
-          publication(host: "blogs.namitoyokota.com") {
-            posts(first: 30) {
-              edges {
-                node {
-                  slug
-                  title
-                  reactionCount
-                  url
-                  subtitle
-                  publishedAt
+      try {
+        const data: PostResponse = await client.request(gql`
+          query Publication {
+            publication(host: "blogs.namitoyokota.com") {
+              posts(first: 30) {
+                edges {
+                  node {
+                    slug
+                    title
+                    reactionCount
+                    url
+                    subtitle
+                    publishedAt
+                  }
                 }
               }
             }
           }
-        }
-      `);
+        `);
 
-      return data.publication.posts.edges.map((edge) => edge.node);
+        return data.publication.posts.edges.map((edge) => edge.node);
+      } catch (error) {
+        window.localStorage.setItem(POSTS_UNAVAILABLE_KEY, 'true');
+        throw error;
+      }
     },
   });
 };

@@ -1,12 +1,13 @@
 import { useEffect } from 'react';
 import Skeleton from 'react-loading-skeleton';
 import { toast } from 'sonner';
-import { useGetNotesQuery, useGetPostsQuery } from '../api/posts.service';
+import { isPostsQueryUnavailable, useGetNotesQuery, useGetPostsQuery } from '../api/posts.service';
 import { NoteItem } from './NoteItem';
 import { PostItem } from './PostItem';
 
 export const Posts = () => {
   const { data: postsData, isPending: isPostsPending, error: postsError } = useGetPostsQuery();
+  const postsUnavailable = isPostsQueryUnavailable() || Boolean(postsError);
   const { data: notesData, isPending: isNotesPending, error: notesError } = useGetNotesQuery();
 
   useEffect(() => {
@@ -33,8 +34,20 @@ export const Posts = () => {
       </p>
 
       {/* Posts */}
-      {postsError ? (
-        <small className="text-gray-500">It looks empty in here...</small>
+      {postsUnavailable ? (
+        <ul className="flex flex-col gap-1">
+          <PostItem
+            key="error"
+            post={{
+              slug: 'error',
+              title: 'Find my blogs directly on Hashnode!',
+              subtitle: 'Hashnode no longer lets us fetch blog posts for free 🥲',
+              url: 'https://hashnode.com/@namito',
+              publishedAt: new Date().toISOString(),
+              reactionCount: 0,
+            }}
+          />
+        </ul>
       ) : isPostsPending ? (
         <ul className="flex flex-col gap-2">
           {[...Array(10)].map((_, index) => (
@@ -44,11 +57,7 @@ export const Posts = () => {
           ))}
         </ul>
       ) : (
-        <ul className="flex flex-col gap-1">
-          {postsData.map((post) => (
-            <PostItem key={post.slug} post={post} />
-          ))}
-        </ul>
+        <ul className="flex flex-col gap-1">{postsData?.map((post) => <PostItem key={post.slug} post={post} />)}</ul>
       )}
 
       {/* Subtitle */}
