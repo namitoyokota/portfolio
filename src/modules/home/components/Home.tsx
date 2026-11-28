@@ -5,6 +5,12 @@ import { RecommendationCard } from './RecommendationCard';
 import { SocialMediaCard } from './SocialMediaCard';
 
 export const Home = () => {
+  const startYear = 2021;
+  const startMonth = 0;
+  const now = new Date();
+  const monthsOfExperience = (now.getFullYear() - startYear) * 12 + now.getMonth() - startMonth;
+  const yearsOfExperience = Math.ceil(monthsOfExperience / 12);
+
   return (
     <>
       <div className="grid grid-cols-[80px_auto] items-center gap-4">
@@ -28,9 +34,11 @@ export const Home = () => {
       {/* Subtitle */}
       <p>
         I am a <span className="font-semibold">full-stack developer</span> with{' '}
-        <span className="font-semibold">5 years of experience</span> based in{' '}
-        <span className="font-semibold">Huntsville, Alabama</span>. Over the years, I&apos;ve contributed to the
-        development of cutting-edge SaaS products for mid-size and large companies, helping deliver scalable,
+        <span className="font-semibold">
+          {yearsOfExperience} {yearsOfExperience === 1 ? 'year' : 'years'} of experience
+        </span>{' '}
+        based in <span className="font-semibold">Huntsville, Alabama</span>. Over the years, I&apos;ve contributed to
+        the development of cutting-edge SaaS products for mid-size and large companies, helping deliver scalable,
         high-impact web applications that solve real business problems.{' '}
       </p>
       <p>
